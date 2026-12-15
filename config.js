@@ -1,9 +1,9 @@
-const CLINIC_CONFIG = {
+window.CLINIC_CONFIG = {
   clinicName: "عيادة د. كريم المنصور لطب الأسنان",
   tagline: "ابتسامة صحية ومشرقة بأحدث التقنيات الطبية وراحة تامة للمريض.",
-  whatsappNumber: "21620000000", // ضع رقم الواتساب بصيغة دولية بدون + أو أصفار بادئة
+  whatsappNumber: "21620000000",
   locationText: "طريق المهدية، صفاقس - مواعيد مرنة من الإثنين إلى السبت",
-  primaryColor: "#0d9488",     // اللون الأساسي (أخضر زمردي طبي)
+  primaryColor: "#0d9488",
   primaryDark: "#0f766e",
   accentBg: "#f0fdfa",
 
