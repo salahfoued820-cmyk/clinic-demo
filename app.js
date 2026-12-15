@@ -96,4 +96,16 @@ document.addEventListener("DOMContentLoaded", function () {
     const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
     window.open(url, "_blank", "noopener,noreferrer");
   });
+    const shareBtn = document.getElementById("share-site-btn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", () => {
+      if (navigator.share) {
+        navigator.share({ title: cfg.clinicName, url: window.location.href });
+      } else {
+        navigator.clipboard.writeText(window.location.href);
+        alert("تم نسخ رابط العيادة بنجاح!");
+      }
+    });
+  }
+
 });
