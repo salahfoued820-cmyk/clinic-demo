@@ -1,4 +1,4 @@
-(function initClinicSite() {
+document.addEventListener("DOMContentLoaded", function () {
   const cfg = window.CLINIC_CONFIG;
   if (!cfg) return;
 
@@ -96,4 +96,4 @@
     const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
     window.open(url, "_blank", "noopener,noreferrer");
   });
-})();
+});
