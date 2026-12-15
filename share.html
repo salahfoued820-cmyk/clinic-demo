@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مشاركة رابط العيادة وكود QR</title>
+  <link rel="stylesheet" href="./style.css" />
+  <style>
+    .share-wrapper { max-width: 520px; margin: 32px auto; padding: 16px; }
+    .share-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.04); margin-bottom: 20px; }
+    .qr-box { margin: 20px auto; padding: 16px; background: #f8fafc; border-radius: 12px; display: inline-block; border: 1px dashed #cbd5e1; }
+    .qr-box img { display: block; width: 220px; height: 220px; }
+    .msg-box { width: 100%; min-height: 115px; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.95rem; line-height: 1.6; background: #f8fafc; margin: 12px 0; resize: vertical; }
+    .action-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+    .copy-feedback { color: #0f766e; font-size: 0.9rem; font-weight: bold; margin-top: 8px; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <main class="share-wrapper">
+    <!-- القسم الأول: كود QR للطباعة -->
+    <section class="share-card">
+      <h2 id="share-clinic-name">عيادة د. كريم المنصور</h2>
+      <p style="color:#64748b; margin-top:6px;">امسح الكود بالكاميرا لفتح صفحة الحجز والباقات مباشرة</p>
+      
+      <div class="qr-box">
+        <img id="qr-image" alt="QR Code العيادة" />
+      </div>
+
+      <p id="site-url-display" dir="ltr" style="font-size:0.85rem; color:#475569; word-break:break-all;"></p>
+
+      <div class="action-row">
+        <button type="button" id="download-qr-btn" class="btn btn-primary">تحميل صورة QR للطباعة</button>
+        <button type="button" id="native-share-btn" class="btn" style="border:1px solid #cbd5e1;">مشاركة الرابط</button>
+      </div>
+    </section>
+
+    <!-- القسم الثاني: رسالة الترحيب التلقائية في WhatsApp Business -->
+    <section class="share-card" style="text-align: right;">
+      <h3>رسالة الترحيب التلقائية لـ WhatsApp Business</h3>
+      <p style="color:#64748b; font-size:0.9rem; margin-top:4px;">انسخ هذه الرسالة وضعها في إعدادات الرد التلقائي في واتساب العيادة:</p>
+      
+      <textarea id="wa-welcome-text" class="msg-box" readonly></textarea>
+      
+      <button type="button" id="copy-msg-btn" class="btn btn-primary full-width">نسخ رسالة الترحيب</button>
+      <div id="copy-status" class="copy-feedback" style="text-align:center;"></div>
+    </section>
+  </main>
+
+  <script src="./config.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const cfg = window.CLINIC_CONFIG || {};
+      const clinicName = cfg.clinicName || "العيادة";
+      
+      if (cfg.primaryColor) {
+        document.documentElement.style.setProperty("--primary", cfg.primaryColor);
+      }
+
+      // الرابط الرئيسي للموقع (بدون share.html)
+      const baseUrl = window.location.href.replace(/\/share\.html.*$/, "/");
+
+      document.getElementById("share-clinic-name").textContent = clinicName;
+      document.getElementById("site-url-display").textContent = baseUrl;
+
+      // توليد صورة QR عالية الدقة تلقائياً
+      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=10&data=${encodeURIComponent(baseUrl)}`;
+      const qrImg = document.getElementById("qr-image");
+      qrImg.src = qrApiUrl;
+
+      // زر تحميل صورة QR
+      document.getElementById("download-qr-btn").addEventListener("click", async () => {
+        try {
+          const response = await fetch(qrApiUrl);
+          const blob = await response.blob();
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = "clinic-qr-code.png";
+          link.click();
+        } catch (err) {
+          window.open(qrApiUrl, "_blank");
+        }
+      });
+
+      // زر المشاركة المباشرة على الهاتف
+      document.getElementById("native-share-btn").addEventListener("click", async () => {
+        if (navigator.share) {
+          await navigator.share({ title: clinicName, text: `احجز موعدك في ${clinicName}`, url: baseUrl });
+        } else {
+          navigator.clipboard.writeText(baseUrl);
+          document.getElementById("copy-status").textContent = "تم نسخ رابط العيادة!";
+        }
+      });
+
+      // تجهيز رسالة واتساب الترحيبية
+      const welcomeMsg =
+        `مرحباً بكم في ${clinicName} 👋\n` +
+        `للاطلاع على خدماتنا وباقاتنا وحجز موعدكم مباشرة في أقل من دقيقة، يرجى الضغط على الرابط التالي:\n` +
+        `${baseUrl}`;
+
+      const textArea = document.getElementById("wa-welcome-text");
+      textArea.value = welcomeMsg;
+
+      // زر نسخ الرسالة
+      document.getElementById("copy-msg-btn").addEventListener("click", () => {
+        textArea.select();
+        navigator.clipboard.writeText(welcomeMsg);
+        document.getElementById("copy-status").textContent = "✓ تم نسخ الرسالة بنجاح! الصقها الآن في WhatsApp Business.";
+      });
+    });
+  </script>
+</body>
+</html>
