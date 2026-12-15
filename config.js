@@ -1,7 +1,7 @@
 window.CLINIC_CONFIG = {
   clinicName: "عيادة د. كريم المنصور لطب الأسنان",
   tagline: "ابتسامة صحية ومشرقة بأحدث التقنيات الطبية وراحة تامة للمريض.",
-  whatsappNumber: "21620000000",
+  whatsappNumber: "21699398068",
   locationText: "طريق المهدية، صفاقس - مواعيد مرنة من الإثنين إلى السبت",
   primaryColor: "#0d9488",
   primaryDark: "#0f766e",
